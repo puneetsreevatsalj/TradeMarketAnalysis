@@ -8,6 +8,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+
 function getAISuggestion(data: any[]) {
   if (!data || data.length < 2) return "🧠 Analyzing market...";
 
@@ -38,27 +39,81 @@ export default function StockChart({ stock }: { stock: string }) {
 
   const data = dataMap[stock] || [];
 
+  // 🔥 TREND LOGIC (Step 5.2)
+  const latest = data?.[data.length - 1]?.price || 0;
+  const previous = data?.[data.length - 2]?.price || 0;
+  const trend = latest > previous ? "UP" : "DOWN";
+
   return (
-    <div className="mt-6">
-      <h2 className="text-lg font-bold mb-2">
-  📊 {stock} Live Market Data
-</h2>
-      <p className="text-center text-green-400 text-lg mb-2 font-semibold">
-  💰 Current Price: ${data[data.length - 1]?.price || "--"}
-</p>
-<p className="text-center text-yellow-400 font-semibold mb-2">
-  {getAISuggestion(data)}
-</p>
+    <div className="mt-6 p-5 rounded-2xl bg-gradient-to-br from-black/60 to-gray-900 border border-gray-700 shadow-[0_0_30px_rgba(34,197,94,0.2)] space-y-4">
+
+      {/* 🔥 STEP 5.3 — TREND HEADER */}
+      <div className="flex justify-between items-center">
+        <h2 className="text-lg font-bold text-yellow-400">
+          📊 Live Market Trend
+        </h2>
+
+        <span
+          className={`px-3 py-1 rounded-full text-sm font-semibold ${
+            trend === "UP"
+              ? "bg-green-500/20 text-green-400"
+              : "bg-red-500/20 text-red-400"
+          }`}
+        >
+          {trend === "UP" ? "📈 Bullish" : "📉 Bearish"}
+        </span>
+      </div>
+
+      {/* STOCK TITLE */}
+      <h2 className="text-center text-xl font-bold">
+        {stock} Market Data
+      </h2>
+
+      {/* CURRENT PRICE */}
+      <p className="text-center text-green-400 text-lg font-semibold">
+        💰 Current Price: ${latest || "--"}
+      </p>
+
+      {/* 🔥 STEP 5.4 — AI SUGGESTION PANEL */}
+      <div className="p-3 rounded-xl bg-black/40 border border-gray-700 text-center">
+        <p className="text-sm text-gray-400">AI Suggestion</p>
+
+        <p className="text-lg font-semibold mt-1">
+          {getAISuggestion(data)}
+        </p>
+      </div>
+
+      {/* 📈 CHART */}
       <div style={{ width: "100%", height: 300 }}>
         <ResponsiveContainer>
           <LineChart data={data}>
             <XAxis dataKey="time" />
             <YAxis />
             <Tooltip />
-            <Line type="monotone" dataKey="price" stroke="#00ff00" />
+            <Line
+              type="monotone"
+              dataKey="price"
+              stroke="#00ff00"
+              strokeWidth={3}
+              dot={{ r: 4 }}
+            />
           </LineChart>
         </ResponsiveContainer>
       </div>
+
+      {/* 🔥 STEP 5.5 — EXTRA INSIGHT */}
+      <div className="p-3 rounded-xl bg-black/30 border border-gray-800 text-center">
+        <p className="text-xs text-gray-400">
+          Market Insight
+        </p>
+
+        <p className="text-sm text-gray-300 mt-1">
+          {trend === "UP"
+            ? "Momentum is strong — potential breakout zone"
+            : "Market shows weakness — wait for confirmation"}
+        </p>
+      </div>
+
     </div>
   );
 }

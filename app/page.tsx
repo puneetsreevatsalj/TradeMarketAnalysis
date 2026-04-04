@@ -118,36 +118,50 @@ export default function Home() {
 
           {/* RESULT */}
           {result && (
-            <div className="bg-black/40 border border-gray-700 rounded-xl p-4 space-y-3">
-              <p className="text-lg font-bold">
-                Status:{" "}
-                <span className={
-                  result.status === "SUCCESS"
-                    ? "text-green-400"
-                    : "text-red-400"
-                }>
-                  {result.status}
-                </span>
-              </p>
+  <div className="bg-gradient-to-br from-black/60 to-gray-900 border border-gray-700 rounded-2xl p-5 space-y-4 shadow-xl">
 
-              <p className="text-sm text-gray-300">
-                AI Decision:{" "}
-                {result.status === "SUCCESS"
-                  ? "Trade Approved"
-                  : "Trade Blocked"}
-              </p>
+    <h2 className="text-lg font-bold text-blue-400 text-center">
+      🤖 AI Decision Engine
+    </h2>
 
-              {result.reason && (
-                <p className="text-green-300">
-                  Reason: {result.reason}
-                </p>
-              )}
+    <div className="flex justify-between items-center">
+      <p className="text-sm text-gray-400">Status</p>
+      <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
+        result.status === "SUCCESS"
+          ? "bg-green-500/20 text-green-400"
+          : "bg-red-500/20 text-red-400"
+      }`}>
+        {result.status}
+      </span>
+    </div>
 
-              <pre className="text-sm bg-black/30 p-3 rounded">
-                {JSON.stringify(result.intent, null, 2)}
-              </pre>
-            </div>
-          )}
+    <div className="flex justify-between items-center">
+      <p className="text-sm text-gray-400">AI Decision</p>
+      <span className="text-sm font-medium">
+        {result.status === "SUCCESS"
+          ? "✅ Trade Approved"
+          : "❌ Trade Blocked"}
+      </span>
+    </div>
+
+    {result.reason && (
+      <div className="bg-black/40 p-3 rounded-lg border border-gray-700">
+        <p className="text-xs text-gray-400">Reason</p>
+        <p className="text-green-300 text-sm mt-1">
+          {result.reason}
+        </p>
+      </div>
+    )}
+
+    <div className="bg-black/30 p-3 rounded-lg border border-gray-800">
+      <p className="text-xs text-gray-400 mb-1">Parsed Intent</p>
+      <pre className="text-xs text-gray-300">
+        {JSON.stringify(result.intent, null, 2)}
+      </pre>
+    </div>
+
+  </div>
+)}
 
           {/* CHART */}
           {result?.intent?.stock && (
