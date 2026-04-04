@@ -13,221 +13,205 @@ export default function Home() {
       method: "POST",
       body: JSON.stringify({ input }),
     });
-    
 
     const data = await res.json();
     setResult(data);
   };
-  const handleTrade = (type: string) => {
-  const newTrade = {
-    stock: selectedStock,
-    qty: 5,
-    type,
-  };
-
-  setPortfolio((prev) => [...prev, newTrade]);
-  setInput(`${type} 5 ${selectedStock}`);
-};
-
-  const handleQuickTrade = (type: string) => {
-    setInput(`${type} 5 ${selectedStock}`);
-  };
 
   return (
-    <div className="min-h-screen bg-black relative flex items-center justify-center text-white">
+    <div className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-black text-white">
 
-  {/* Background Glow */}
-  <div className="absolute inset-0 bg-gradient-to-r from-green-500/10 via-blue-500/10 to-purple-500/10 blur-3xl"></div>
+      {/* NAVBAR */}
+      <div className="w-full p-4 flex justify-between items-center border-b border-gray-800 bg-black/40 backdrop-blur-xl">
+        <h1 className="text-2xl font-bold text-green-400 tracking-wide">
+          🛡️ SentinelTrade AI
+        </h1>
+        <p className="text-sm text-gray-400">AI Safe Trading System</p>
+      </div>
 
-  {/* ✅ HEADER GOES HERE */}
-  <div className="absolute top-0 left-0 w-full p-4 flex justify-between items-center pt-20 bg-black/30 backdrop-blur-lg border-b border-gray-800">
-    <h1 className="text-xl font-bold text-green-400">🛡️ SentinelTrade</h1>
-    <p className="text-sm text-gray-400">AI Safe Trading System</p>
-  </div>
+      {/* MAIN CONTAINER */}
+      <div className="p-6 max-w-4xl mx-auto">
 
-  {/* MAIN CARD */}
-  <div className="bg-white/10 backdrop-blur-lg p-8 rounded-2xl ...">
-        
-        {/* TITLE */}
-        <h1 className="text-4xl font-extrabold text-center bg-gradient-to-r from-green-400 to-blue-500 bg-clip-text text-transparent">
-  🛡️ SentinelTrade AI
-</h1>
-<div className="grid grid-cols-3 gap-3 text-center mt-4">
-  
-  <div className="bg-white/5 backdrop-blur-lg border border-white/10 p-3 rounded-xl shadow-md">
-    <p className="text-xs text-gray-400">Trades</p>
-    <p className="text-lg font-bold">{portfolio.length}</p>
-  </div>
+        <div className="bg-white/10 backdrop-blur-lg p-8 rounded-2xl shadow-2xl space-y-6">
 
-  <div className="bg-white/5 backdrop-blur-lg border border-white/10 p-3 rounded-xl shadow-md">
-    <p className="text-xs text-gray-400">Stock</p>
-    <p className="text-lg font-bold">{selectedStock}</p>
-  </div>
+          {/* TITLE */}
+          <h1 className="text-4xl font-extrabold text-center bg-gradient-to-r from-green-400 to-blue-500 bg-clip-text text-transparent">
+            🛡️ SentinelTrade AI
+          </h1>
 
-  <div className="bg-white/5 backdrop-blur-lg border border-white/10 p-3 rounded-xl shadow-md">
-    <p className="text-xs text-gray-400">Status</p>
-    <p className="text-lg font-bold text-green-400">
-      {result?.status || "Idle"}
-    </p>
-  </div>
-
-</div>
-
-        {/* STOCK SELECTOR */}
-        <div className="relative w-full">
-  <select
-    value={selectedStock}
-    onChange={(e) => setSelectedStock(e.target.value)}
-    className="w-full p-3 pr-10 rounded-lg bg-gray-900 text-white border border-gray-600 appearance-none"
-  >
-    <option value="TSLA">Tesla (TSLA)</option>
-    <option value="AAPL">Apple (AAPL)</option>
-    <option value="GOOGL">Google (GOOGL)</option>
-    <option value="AMZN">Amazon (AMZN)</option>
-    <option value="MSFT">Microsoft (MSFT)</option>
-    <option value="NVDA">Nvidia (NVDA)</option>
-    <option value="META">Meta (META)</option>
-  </select>
-
-  {/* Custom Arrow */}
-  <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-400">
-    ▼
-  </div>
-</div>
-
-        {/* INPUT */}
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="e.g. Buy 5 TSLA"
-          className="w-full p-3 rounded-lg bg-gray-900 text-white border border-gray-600"
-        />
-
-        {/* QUICK BUTTONS */}
-        <div className="flex gap-4 mt-2">
-  <button
-    onClick={() => handleTrade("BUY")}
-    className="flex-1 bg-green-500 hover:bg-green-600 p-3 rounded-xl transition-all duration-200 hover:scale-105"
-  >
-    Buy
-  </button>
-
-  <button
-    onClick={() => handleTrade("SELL")}
-    className="flex-1 bg-red-500 hover:bg-red-600 p-3 rounded-xl transition-all duration-200 hover:scale-105"
-  >
-    Sell
-  </button>
-</div>
-
-        {/* ANALYZE BUTTON */}
-        <div className="flex justify-center mt-6">
-  <button
-    onClick={handleSubmit}
-    className="px-8 py-3 rounded-xl font-semibold text-lg 
-    bg-gradient-to-r from-green-400 to-blue-500 
-    hover:from-green-500 hover:to-blue-600 
-    transition-all duration-300 
-    shadow-[0_0_20px_rgba(0,255,150,0.4)] 
-    hover:scale-105"
-  >
-    🚀 Analyze Trade
-  </button>
-</div>
-        {/* RESULT */}
-        {result && (
-          <div className="mt-4 p-4 bg-black/40 border border-gray-700 rounded-xl shadow-lg">
-            
-            <p className="font-bold text-lg">
-              Status:{" "}
-              <span
-                className={
-                  result.status === "APPROVED"
-                    ? "text-green-400 animate-pulse"
-                    : "text-red-400 animate-pulse"
-                }
-              >
-                {result.status}
-              </span>
-            </p>
-
-            <p className="mt-2 text-sm text-gray-300">
-              AI Decision:{" "}
-              {result.status === "SUCCESS"
-                ? "Trade Approved"
-                : "Trade Blocked"}
-            </p>
-
-            {result.reason && (
-              <p className="text-green-300 mt-2">
-                Reason: {result.reason}
+          {/* DASHBOARD CARDS */}
+          <div className="grid grid-cols-3 gap-4 text-center mb-6">
+            <div className="bg-white/5 border border-white/10 p-3 rounded-xl">
+              <p className="text-xs text-gray-400">Trades</p>
+              <p className="text-xl font-extrabold text-green-400">
+                {portfolio.length}
               </p>
-            )}
+            </div>
 
-            <pre className="mt-3 text-sm">
-              {JSON.stringify(result.intent, null, 2)}
-            </pre>
+            <div className="bg-white/5 border border-white/10 p-3 rounded-xl">
+              <p className="text-xs text-gray-400">Stock</p>
+              <p className="text-lg font-bold">{selectedStock}</p>
+            </div>
+
+            <div className="bg-white/5 border border-white/10 p-3 rounded-xl">
+              <p className="text-xs text-gray-400">Status</p>
+              <p className={`text-lg font-bold ${
+                result?.status === "SUCCESS"
+                  ? "text-green-400"
+                  : "text-red-400"
+              }`}>
+                {result?.status || "Idle"}
+              </p>
+            </div>
           </div>
-        )}
 
-        {/* CHART SECTION */}
-        {result?.intent?.stock && (
-          <>
-            <h2 className="text-xl font-bold text-center mt-4">
-              📈 Market Analysis
-            </h2>
+          {/* INPUT SECTION */}
+          <div className="space-y-6">
 
-            <StockChart stock={result.intent.stock} />
-          </>
-        )}
-        {result?.intent?.stock && (
-  <div className="mt-6 p-4 bg-black/40 rounded-xl border border-gray-700">
-    <h2 className="text-lg font-bold text-center mb-2">
-      📊 Market Insights
-    </h2>
+            {/* STOCK SELECT */}
+            <div className="relative">
+              <select
+                value={selectedStock}
+                onChange={(e) => setSelectedStock(e.target.value)}
+                className="w-full p-3 rounded-xl bg-black/60 border border-gray-700 text-white focus:ring-2 focus:ring-blue-400 appearance-none"
+              >
+                <option value="TSLA">Tesla (TSLA)</option>
+                <option value="AAPL">Apple (AAPL)</option>
+                <option value="GOOGL">Google (GOOGL)</option>
+                <option value="AMZN">Amazon (AMZN)</option>
+                <option value="MSFT">Microsoft (MSFT)</option>
+                <option value="NVDA">Nvidia (NVDA)</option>
+              </select>
 
-    <ul className="text-sm space-y-1 text-gray-300">
-      <li>• High volatility during opening hours</li>
-      <li>• Tech stocks trending upward recently</li>
-      <li>• Consider diversification to reduce risk</li>
-    </ul>
-  </div>
-)}
-        {portfolio.length > 0 && (
-  <div className="mt-6 p-4 bg-black/40 rounded-lg">
-    <h2 className="text-lg font-bold text-center mb-2">
-      💼 Portfolio
-    </h2>
+              <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                ▼
+              </div>
+            </div>
 
-    <p className="text-center text-sm text-gray-400 mb-2">
-      Total Trades: {portfolio.length}
-    </p>
+            {/* INPUT */}
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="e.g. Buy 5 Tesla"
+              className="w-full p-3 rounded-xl bg-black/60 border border-gray-700 text-white placeholder-gray-400 focus:ring-2 focus:ring-green-400"
+            />
 
-    <ul className="text-sm space-y-5">
-      {portfolio.map((p, index) => (
-        <li key={index}>
-          {p.type} {p.qty} shares of {p.stock}
-        </li>
-      ))}
-    </ul>
-  </div>
-)}
+            {/* BUY / SELL */}
+            <div className="flex gap-4">
+              <button className="flex-1 bg-green-500 hover:bg-green-600 transition transform hover:scale-105 p-3 rounded-xl font-semibold shadow-lg">
+                Buy
+              </button>
 
-        {/* AI FOOTER */}
-        {result && (
-          <p className="text-xs text-gray-400 text-center mt-4">
-            Powered by AI-driven intent validation and policy enforcement
-          </p>
-        )}
-        {result && (
-  <p className="text-center text-sm font-semibold mt-2">
-    ⚠️ Risk Level:{" "}
-    <span className="text-yellow-400">
-      {result.quantity > 5 ? "High" : "Moderate"}
-    </span>
-  </p>
-)}
+              <button className="flex-1 bg-red-500 hover:bg-red-600 transition transform hover:scale-105 p-3 rounded-xl font-semibold shadow-lg">
+                Sell
+              </button>
+            </div>
 
+            {/* ANALYZE */}
+            <button
+              onClick={handleSubmit}
+              className="w-full bg-gradient-to-r from-green-400 via-blue-500 to-purple-500 hover:scale-105 transition transform p-3 rounded-xl font-bold shadow-xl"
+            >
+              🚀 Analyze Trade
+            </button>
+          </div>
+
+          {/* RESULT */}
+          {result && (
+            <div className="bg-black/40 border border-gray-700 rounded-xl p-4 space-y-3">
+              <p className="text-lg font-bold">
+                Status:{" "}
+                <span className={
+                  result.status === "SUCCESS"
+                    ? "text-green-400"
+                    : "text-red-400"
+                }>
+                  {result.status}
+                </span>
+              </p>
+
+              <p className="text-sm text-gray-300">
+                AI Decision:{" "}
+                {result.status === "SUCCESS"
+                  ? "Trade Approved"
+                  : "Trade Blocked"}
+              </p>
+
+              {result.reason && (
+                <p className="text-green-300">
+                  Reason: {result.reason}
+                </p>
+              )}
+
+              <pre className="text-sm bg-black/30 p-3 rounded">
+                {JSON.stringify(result.intent, null, 2)}
+              </pre>
+            </div>
+          )}
+
+          {/* CHART */}
+          {result?.intent?.stock && (
+            <div className="space-y-4">
+              <h2 className="text-xl font-bold text-center">
+                📈 Market Analysis
+              </h2>
+              <StockChart stock={result.intent.stock} />
+            </div>
+          )}
+
+          {/* INSIGHTS */}
+          {result?.intent?.stock && (
+            <div className="bg-black/40 rounded-xl border border-gray-700 p-4 space-y-2">
+              <h2 className="text-lg font-bold text-center">
+                📊 Market Insights
+              </h2>
+
+              <ul className="text-sm text-gray-300 space-y-1">
+                <li>• High volatility during opening hours</li>
+                <li>• Tech stocks trending upward recently</li>
+                <li>• Consider diversification</li>
+              </ul>
+            </div>
+          )}
+
+          {/* PORTFOLIO */}
+          {portfolio.length > 0 && (
+            <div className="bg-black/40 rounded-xl p-4 space-y-3">
+              <h2 className="text-lg font-bold text-center">
+                💼 Portfolio
+              </h2>
+
+              <p className="text-center text-sm text-gray-400">
+                Total Trades: {portfolio.length}
+              </p>
+
+              <ul className="text-sm space-y-1">
+                {portfolio.map((p, i) => (
+                  <li key={i}>
+                    {p.type} {p.qty} shares of {p.stock}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* FOOTER */}
+          {result && (
+            <div className="text-center space-y-2">
+              <p className="text-xs text-gray-400">
+                Powered by AI-driven intent validation
+              </p>
+
+              <p className="text-sm font-semibold">
+                ⚠️ Risk Level:{" "}
+                <span className="text-yellow-400">
+                  {result?.intent?.quantity > 5 ? "High" : "Moderate"}
+                </span>
+              </p>
+            </div>
+          )}
+
+        </div>
       </div>
     </div>
   );

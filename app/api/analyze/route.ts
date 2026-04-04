@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   const validation = validatePolicy(intent);
 
   if (!validation.valid) {
-    logAction(intent, "BLOCKED", validation.reason);
+    logAction(intent, "BLOCKED", validation.reason || "Unknown reason");
 
     return Response.json({
       status: "BLOCKED",
