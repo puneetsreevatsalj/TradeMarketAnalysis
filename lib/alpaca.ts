@@ -1,3 +1,9 @@
+type AlpacaBarsResponse = {
+  bars?: Array<{
+    c: number;
+  }>;
+};
+
 export async function getStockData(symbol: string) {
   try {
     const res = await fetch(
@@ -10,11 +16,11 @@ export async function getStockData(symbol: string) {
       }
     );
 
-    const data = await res.json();
+    const data = (await res.json()) as AlpacaBarsResponse;
 
     if (!data.bars) return [];
 
-    return data.bars.map((bar: any, index: number) => ({
+    return data.bars.map((bar, index: number) => ({
       time: `T${index}`,
       price: bar.c,
     }));

@@ -1,6 +1,15 @@
-let logs: any[] = [];
+import type { TradeIntent } from "@/lib/types";
 
-export function logAction(intent: any, status: string, message: string) {
+type TradeLog = {
+  intent: TradeIntent;
+  status: string;
+  message: string;
+  time: string;
+};
+
+const logs: TradeLog[] = [];
+
+export function logAction(intent: TradeIntent, status: string, message: string) {
   logs.unshift({
     intent,
     status,

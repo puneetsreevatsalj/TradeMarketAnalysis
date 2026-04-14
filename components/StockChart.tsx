@@ -1,119 +1,93 @@
 "use client";
 
 import {
-  LineChart,
+  CartesianGrid,
   Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  Tooltip,
-  ResponsiveContainer,
 } from "recharts";
 
-function getAISuggestion(data: any[]) {
-  if (!data || data.length < 2) return "🧠 Analyzing market...";
+import { MARKET_SERIES } from "@/lib/mock-data";
 
-  const last = data[data.length - 1]?.price;
-  const prev = data[data.length - 2]?.price;
 
-  if (last > prev) return "📈 Uptrend — Good time to BUY";
-  if (last < prev) return "📉 Downtrend — Consider WAITING";
-  return "⚖️ Stable Market — HOLD";
-}
-
-export default function StockChart({ stock }: { stock: string }) {
-
-  const dataMap: any = {
-    TSLA: [
-      { time: "9AM", price: 350 },
-      { time: "10AM", price: 360 },
-      { time: "11AM", price: 355 },
-      { time: "12PM", price: 370 },
-    ],
-    AAPL: [
-      { time: "9AM", price: 180 },
-      { time: "10AM", price: 185 },
-      { time: "11AM", price: 182 },
-      { time: "12PM", price: 188 },
-    ],
-  };
-
-  const data = dataMap[stock] || [];
-
-  // 🔥 TREND LOGIC (Step 5.2)
-  const latest = data?.[data.length - 1]?.price || 0;
-  const previous = data?.[data.length - 2]?.price || 0;
-  const trend = latest > previous ? "UP" : "DOWN";
+export default function StockChart({ stock, series }: { stock: string; series?: { time: string; price: number }[] }) {
+  const data = series && series.length > 0 ? series : MARKET_SERIES[stock] ?? [];
+  const first = data[0]?.price ?? 0;
+  const latest = data[data.length - 1]?.price ?? 0;
+  const trendUp = latest >= first;
+  // USD to INR conversion (fixed rate)
+  const usdToInr = 83;
+  const latestINR = Math.round(latest * usdToInr);
 
   return (
-    <div className="mt-6 p-5 rounded-2xl bg-gradient-to-br from-black/60 to-gray-900 border border-gray-700 shadow-[0_0_30px_rgba(34,197,94,0.2)] space-y-4">
-
-      {/* 🔥 STEP 5.3 — TREND HEADER */}
-      <div className="flex justify-between items-center">
-        <h2 className="text-lg font-bold text-yellow-400">
-          📊 Live Market Trend
-        </h2>
-
-        <span
-          className={`px-3 py-1 rounded-full text-sm font-semibold ${
-            trend === "UP"
-              ? "bg-green-500/20 text-green-400"
-              : "bg-red-500/20 text-red-400"
-          }`}
-        >
-          {trend === "UP" ? "📈 Bullish" : "📉 Bearish"}
-        </span>
+    <section className="rounded-[2.2rem] border border-white/10 bg-slate-950/70 p-6 shadow-[0_20px_80px_rgba(2,6,23,0.35)] md:p-7">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-semibold text-white">{stock} trend</h2>
+          <p className="text-sm text-slate-400">Synthetic intraday market replay</p>
+        </div>
+        <div className="text-right">
+          <p className="text-2xl font-semibold text-white">Rs. {latestINR.toLocaleString("en-IN")}</p>
+          <p className={trendUp ? "text-emerald-300" : "text-rose-300"}>
+            {trendUp ? "Uptrend" : "Pullback"} vs open
+          </p>
+        </div>
       </div>
 
-      {/* STOCK TITLE */}
-      <h2 className="text-center text-xl font-bold">
-        {stock} Market Data
-      </h2>
-
-      {/* CURRENT PRICE */}
-      <p className="text-center text-green-400 text-lg font-semibold">
-        💰 Current Price: ${latest || "--"}
-      </p>
-
-      {/* 🔥 STEP 5.4 — AI SUGGESTION PANEL */}
-      <div className="p-3 rounded-xl bg-black/40 border border-gray-700 text-center">
-        <p className="text-sm text-gray-400">AI Suggestion</p>
-
-        <p className="text-lg font-semibold mt-1">
-          {getAISuggestion(data)}
-        </p>
-      </div>
-
-      {/* 📈 CHART */}
-      <div style={{ width: "100%", height: 300 }}>
-        <ResponsiveContainer>
-          <LineChart data={data}>
-            <XAxis dataKey="time" />
-            <YAxis />
-            <Tooltip />
+      <div className="mt-6 h-[320px] rounded-[1.7rem] border border-white/8 bg-[linear-gradient(180deg,rgba(15,23,42,0.35),rgba(15,23,42,0.12))] px-3 pb-2 pt-4 md:px-4">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart
+            data={data}
+            margin={{ top: 14, right: 18, left: 18, bottom: 18 }}
+          >
+            <CartesianGrid vertical={false} stroke="rgba(148,163,184,0.08)" />
+            <XAxis
+              dataKey="time"
+              stroke="#94a3b8"
+              tickLine={false}
+              axisLine={false}
+              tickMargin={14}
+              padding={{ left: 26, right: 20 }}
+              minTickGap={24}
+            />
+            <YAxis
+              stroke="#94a3b8"
+              domain={["dataMin - 5", "dataMax + 5"]}
+              tickLine={false}
+              axisLine={false}
+              tickMargin={12}
+              width={46}
+            />
+            <Tooltip
+              cursor={{ stroke: "rgba(255,255,255,0.08)", strokeWidth: 1 }}
+              contentStyle={{
+                backgroundColor: "#020617",
+                borderColor: "rgba(255,255,255,0.12)",
+                borderRadius: "16px",
+                boxShadow: "0 14px 40px rgba(2, 6, 23, 0.45)",
+              }}
+            />
             <Line
-              type="monotone"
               dataKey="price"
-              stroke="#00ff00"
-              strokeWidth={3}
-              dot={{ r: 4 }}
+              stroke={trendUp ? "#34d399" : "#fb7185"}
+              strokeWidth={4}
+              dot={{
+                r: 4,
+                strokeWidth: 3,
+                fill: "#f8fafc",
+              }}
+              activeDot={{
+                r: 6,
+                strokeWidth: 3,
+              }}
+              type="monotone"
             />
           </LineChart>
         </ResponsiveContainer>
       </div>
-
-      {/* 🔥 STEP 5.5 — EXTRA INSIGHT */}
-      <div className="p-3 rounded-xl bg-black/30 border border-gray-800 text-center">
-        <p className="text-xs text-gray-400">
-          Market Insight
-        </p>
-
-        <p className="text-sm text-gray-300 mt-1">
-          {trend === "UP"
-            ? "Momentum is strong — potential breakout zone"
-            : "Market shows weakness — wait for confirmation"}
-        </p>
-      </div>
-
-    </div>
+    </section>
   );
 }

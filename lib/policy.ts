@@ -1,20 +1,27 @@
-const MAX_QUANTITY = 10;
-const ALLOWED_STOCKS = ["TSLA", "AAPL"];
+import type { TradeIntent, TradeValidation } from "@/lib/types";
 
-export function validatePolicy(intent: any) {
-  if (!intent.action) return { valid: false, reason: "No action specified" };
+const MAX_QUANTITY = 100;
+const ALLOWED_STOCKS = ["TSLA", "AAPL", "NVDA", "MSFT", "AMZN", "GOOGL"];
 
-  if (!intent.stock)
-    return { valid: false, reason: "Stock not allowed" };
+export function validatePolicy(intent: TradeIntent): TradeValidation {
+  if (!intent.action) {
+    return { valid: false, reason: "No action specified in the request." };
+  }
 
-  if (!intent.quantity)
-    return { valid: false, reason: "Quantity missing" };
+  if (!intent.stock || !ALLOWED_STOCKS.includes(intent.stock)) {
+    return { valid: false, reason: "This stock is not supported by the simulator." };
+  }
 
-  if (intent.quantity > MAX_QUANTITY)
-    return { valid: false, reason: "Exceeded max quantity limit" };
+  if (!intent.quantity || intent.quantity <= 0) {
+    return { valid: false, reason: "Quantity is missing or invalid." };
+  }
 
-  if (!ALLOWED_STOCKS.includes(intent.stock))
-    return { valid: false, reason: "Stock not allowed" };
+  if (intent.quantity > MAX_QUANTITY) {
+    return {
+      valid: false,
+      reason: `Requested quantity exceeds the ${MAX_QUANTITY}-share safety limit.`,
+    };
+  }
 
   return { valid: true };
 }

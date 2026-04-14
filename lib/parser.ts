@@ -1,43 +1,37 @@
-export function parseIntent(input: string) {
-  const words = input.toLowerCase().split(" ");
+import type { TradeIntent } from "@/lib/types";
 
-  // ACTION
-  let action: string | null = null;
+const STOCK_ALIASES: Record<string, string> = {
+  tesla: "TSLA",
+  tsla: "TSLA",
+  apple: "AAPL",
+  aapl: "AAPL",
+  google: "GOOGL",
+  googl: "GOOGL",
+  alphabet: "GOOGL",
+  amazon: "AMZN",
+  amzn: "AMZN",
+  microsoft: "MSFT",
+  msft: "MSFT",
+  nvidia: "NVDA",
+  nvda: "NVDA",
+};
+
+export function parseIntent(input: string): TradeIntent {
+  const normalized = input.trim().toLowerCase().replace(/[,.]/g, " ");
+  const words = normalized.split(/\s+/).filter(Boolean);
+
+  let action: TradeIntent["action"] = null;
   if (words.includes("buy")) action = "BUY";
-  else if (words.includes("sell")) action = "SELL";
+  if (words.includes("sell")) action = "SELL";
 
-  // QUANTITY
-  const quantityWord = words.find((w) => !isNaN(Number(w)));
-  const quantity = quantityWord ? Number(quantityWord) : null;
+  const quantityMatch = normalized.match(/\b(\d+)\b/);
+  const quantity = quantityMatch ? Number(quantityMatch[1]) : null;
 
-  // STOCK MAP (SMART PARSING)
-  const STOCK_MAP: any = {
-    tesla: "TSLA",
-    tsla: "TSLA",
-    apple: "AAPL",
-    aapl: "AAPL",
-    google: "GOOGL",
-    googl: "GOOGL",
-    amazon: "AMZN",
-    amzn: "AMZN",
-    microsoft: "MSFT",
-    msft: "MSFT",
-    nvidia: "NVDA",
-    nvda: "NVDA",
-    meta: "META",
-  };
-
-  let stock: string | null = null;
-
-  for (const word of words) {
-    if (STOCK_MAP[word]) {
-      stock = STOCK_MAP[word];
-    }
-  }
+  const stock = words.find((word) => STOCK_ALIASES[word]);
 
   return {
     action,
-    stock,
+    stock: stock ? STOCK_ALIASES[stock] : null,
     quantity,
   };
 }
